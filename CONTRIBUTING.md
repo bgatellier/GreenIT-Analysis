@@ -59,24 +59,28 @@ Avant de commencer, assurez-vous d'avoir installé les éléments suivants :
    ```
 
 3. **Installer les dépendances**
-   
-   Ce projet utilise **Mise** pour gérer les versions de Bun :
-   
+
+   Ce projet utilise **Mise** pour gérer la version de Bun et les dépendances du projet :
+
    ```bash
-   mise install
+   mise install   # installe Bun
+   mise deps      # installe les dépendances (node_modules) et exécute le script
+                  # postinstall qui prépare l'environnement WXT
    ```
-   
-   Cela installera toutes les dépendances et exécutera le script postinstall qui prépare l'environnement WXT.
+
+   Grâce à `[deps.bun] auto = true` dans `mise.toml`, les dépendances sont aussi
+   installées automatiquement avant le premier `mise run` si elles sont absentes
+   ou obsolètes.
 
 4. **Mode développement**
    
-   Pour exécuter l'extension en mode développement :
+   Pour exécuter l'extension en mode développement avec hot-reload :
    
    ```bash
-   mise dev
+   mise dev:chromium
    ```
    
-   Cela démarrera le serveur de développement WXT. Vous pouvez aussi cibler spécifiquement Firefox :
+   Pour cibler spécifiquement Firefox :
    
    ```bash
    mise dev:firefox
@@ -159,10 +163,11 @@ Ce projet utilise [Vitest](https://vitest.dev/) pour les tests unitaires :
 mise test:unit
 ```
 
-Ou pour exécuter les tests en mode surveillance :
+Par défaut, Vitest tourne en mode surveillance (watch) : les tests sont
+relancés à chaque modification. Pour une exécution unique (comme en CI) :
 
 ```bash
-mise test:unit --watch
+bun vitest run
 ```
 
 ### Tests end-to-end
@@ -205,7 +210,7 @@ panneau DevTools reste donc pour l'instant côté Chromium.
 
 ### Emplacement des fichiers de test
 
-- Tests unitaires : `tests/unit/*.spec.js`
+- Tests unitaires : `tests/unit/*.spec.js` et `tests/unit/rules/*.spec.js` (une spec par règle)
 - Tests e2e Chromium : `tests/e2e/chromium/*.spec.ts`
 - Tests e2e Firefox : `tests/e2e/firefox/*.spec.ts` (harnais `web-ext` + WebDriver BiDi : `bidi.ts`, `fixtures.ts`)
 - Tests e2e partagés (sans navigateur) : `tests/e2e/shared/*.spec.ts` (projet Playwright `shared`)

@@ -6,7 +6,7 @@ Cette extension s'inspire fortement des fonctionnalités de [EcoIndex](https://w
 
 Pour les informations concernant le calcul de l'ecoindex, se référer à https://ecoindex.fr/quest-ce-que-ecoindex/.
 
-L'extension est supportée sur toutes les versions de navigateurs basés sur chromium (à partir de la version 55). Elle est aussi supportée sur firefox avec quelques bonnes pratiques non supportées (du fait de limitations des API Firefox).
+L'extension est supportée sur toutes les versions de navigateurs basées sur chromium (à partir de la version 88). Elle est aussi supportée sur firefox avec quelques bonnes pratiques non supportées (du fait de limitations des API Firefox).
 A noter que bien que fonctionnant sur la version ESR de firefox, le plugin a des comportements particuliers, voir point FireFox ESR ci-après.
 
 ## Installer l'extension
@@ -75,6 +75,7 @@ Pour fonctionner, l'extension utilise les permissions suivantes :
 - activeTab, tabs : utilisée pour afficher la page des analyses sauvegardées et pour accéder aux contenus des pages pour l'analyse
 - <all_urls> : utilisée pour accéder aux Urls pour l'analyse
 - browsingData : utilisée pour vider le cache du navigateur
+- scripting : utilisée pour injecter les scripts d'analyse dans la page analysée
 
 ### Confidentialité
 
