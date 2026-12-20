@@ -1,0 +1,2 @@
+wOF2 dummy font fixture for HAR capture tests. Only the response headers and
+size matter: the browser fails to decode it, which is irrelevant here.

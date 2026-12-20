@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures';
 import { createDevToolsMockScript, readAnalysisResults } from './devtools';
-import { testPagePath } from './config';
+import { testPagePath } from '../config';
 
 // Replaces the old manual Jasmine SpecRunner (tests/SpecRunner.html on master):
 // a real headless Chromium loads the built extension, the devtools panel is
@@ -8,6 +8,10 @@ import { testPagePath } from './config';
 // analysis runs through the real pipeline (background script injecting
 // analyseFrameWithBestPractices.js into the tested tab, measures routed back
 // to the panel, rules evaluated on the real HAR and frame measures).
+//
+// Chromium-only for now: there is no Firefox equivalent because WebDriver BiDi
+// cannot navigate to moz-extension:// pages (see CONTRIBUTING.md), so the
+// panel cannot be opened in the Firefox harness (tests/e2e/firefox/).
 test('analyse test_page.html through the real extension pipeline', async ({
   context,
   extensionId,

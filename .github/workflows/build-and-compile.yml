@@ -18,8 +18,5 @@ jobs:
       - name: Compile
         run: mise compile
 
-      - name: Build
+      - name: Build (Chromium + Firefox)
         run: mise build
-
-      - name: Build Firefox
-        run: mise build:firefox

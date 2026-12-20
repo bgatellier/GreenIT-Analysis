@@ -56,12 +56,23 @@ createServer(async (request, response) => {
         'content-encoding': 'gzip',
         'content-length': compressed.byteLength,
         vary: 'accept-encoding',
+        // Read by hasValidCacheHeaders (AddExpiresOrCacheControlHeaders rule).
+        'cache-control': 'public, max-age=3600',
       });
       response.end(compressed);
       return;
     }
 
-    response.writeHead(200, { 'content-type': contentType, 'content-length': content.byteLength });
+    const headers: Record<string, string> = {
+      'content-type': contentType,
+      'content-length': String(content.byteLength),
+    };
+    if (url.pathname === '/network.html') {
+      // Read by getCookiesLength (NoCookieForStaticRessources rule) on the
+      // subresource requests that follow this page.
+      headers['set-cookie'] = 'e2e=1; path=/';
+    }
+    response.writeHead(200, headers);
     response.end(content);
   } catch {
     const body = Buffer.from('Not found');

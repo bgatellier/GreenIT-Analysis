@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test as base, chromium, type BrowserContext } from '@playwright/test';
 import type { Entry, Har } from 'har-format';
-import { baseURL } from './config';
+import { baseURL } from '../config';
 
 // Built extension loaded by the e2e tests (see playwright.config.ts).
 const pathToExtension = path.resolve('.output/chrome-mv3');

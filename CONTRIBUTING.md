@@ -108,7 +108,7 @@ greenit-analysis/
 │   ├── fonts/                            # Polices de caractères
 │   └── icons/                            # Icônes et images
 ├── tests/                                # Fichiers de test
-│   ├── e2e/                              # Tests end-to-end (Playwright)
+│   ├── e2e/                              # Tests end-to-end (Playwright ; sous-dossiers chromium/ et firefox/, code partagé à la racine)
 │   └── unit/                             # Tests unitaires (Vitest)
 ├── wxt.config.ts                         # Configuration WXT
 └── package.json                          # Dépendances et scripts du projet
@@ -119,10 +119,11 @@ greenit-analysis/
 Pour compiler l'extension pour la production :
 
 ```bash
-# Pour Chrome/Chromium
+# Pour tous les navigateurs (Chromium + Firefox)
 mise build
 
-# Pour Firefox
+# Ou un seul navigateur :
+mise build:chromium
 mise build:firefox
 ```
 
@@ -166,19 +167,48 @@ mise test:unit --watch
 
 ### Tests end-to-end
 
-Ce projet utilise [Playwright](https://playwright.dev/) pour les tests end-to-end :
-un vrai Chromium headless charge l'extension compilée et le panneau DevTools y
-exécute une analyse réelle (seules les API `chrome.devtools.*` sont mockées).
+Ce projet utilise [Playwright](https://playwright.dev/) comme runner pour les tests
+end-to-end, avec trois projets déclarés dans `playwright.config.ts` qui partagent
+le même serveur HTTP de fixtures (`tests/e2e/server.ts`). L'arborescence de
+`tests/e2e/` suit les projets : un sous-dossier par projet (`chromium/`,
+`firefox/`, `shared/`), le code partagé à la racine :
+
+- **Chromium** (`tests/e2e/chromium/`) : un vrai Chromium headless charge
+  l'extension compilée et le panneau DevTools y exécute une analyse réelle
+  (seules les API `chrome.devtools.*` sont mockées).
+- **Firefox** (`tests/e2e/firefox/`) : Playwright ne sait pas charger d'extension
+  dans Firefox, donc un harnais dédié lance Firefox headless via `web-ext run`
+  (add-on temporaire) et le pilote en WebDriver BiDi, sans Selenium.
+- **Partagé** (`tests/e2e/shared/`, projet `shared`) : specs agnostiques
+  navigateur, qui tournent une fois hors de tout projet navigateur — pour
+  l'instant le test du serveur de fixtures (`server.spec.ts`).
 
 ```bash
-# Exécuter les tests e2e (installe automatiquement les navigateurs et compile l'extension)
+# Tous les tests e2e (installe Chromium + Firefox via Playwright et compile
+# les deux versions de l'extension)
 mise test:e2e
+
+# Ou un seul navigateur :
+mise test:e2e:chromium
+mise test:e2e:firefox
 ```
+
+Le binaire Firefox est résolu dans cet ordre : variable d'environnement
+`FIREFOX_BINARY`, puis le Firefox installé par Playwright
+(`bun playwright install firefox`, exécuté automatiquement par les tâches
+ci-dessus), puis le `PATH` (`firefox`, `firefox-esr`) et les emplacements
+classiques (`/usr/bin/firefox`, etc.).
+
+Limite connue du harnais Firefox : WebDriver BiDi ne permet pas (encore) de
+naviguer vers des pages `moz-extension://` ou `about:debugging` — le test du
+panneau DevTools reste donc pour l'instant côté Chromium.
 
 ### Emplacement des fichiers de test
 
 - Tests unitaires : `tests/unit/*.spec.js`
-- Tests e2e : `tests/e2e/*.spec.ts`
+- Tests e2e Chromium : `tests/e2e/chromium/*.spec.ts`
+- Tests e2e Firefox : `tests/e2e/firefox/*.spec.ts` (harnais `web-ext` + WebDriver BiDi : `bidi.ts`, `fixtures.ts`)
+- Tests e2e partagés (sans navigateur) : `tests/e2e/shared/*.spec.ts` (projet Playwright `shared`)
 
 Chaque règle et fonction utilitaire doit avoir des tests unitaires correspondants.
 
